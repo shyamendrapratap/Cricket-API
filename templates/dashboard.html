@@ -1,0 +1,109 @@
+{% extends 'base_app.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>User Home</h2>
+    <a class="btn btn-primary" href="{{ url_for('game_page') }}">Go to IPL Prediction Game</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Prediction Window Rules</h5>
+                <ul>
+                    <li>Predict winner, top run-scorer, top wicket-taker, and player of the match.</li>
+                    <li>Prediction opens 19.5 hours before match start.</li>
+                    <li>Prediction closes 30 minutes after match start.</li>
+                    <li>Earlier predictions earn more bonus points.</li>
+                    <li>When you update prediction before deadline, latest submission is used for bonus timing.</li>
+                </ul>
+                <hr>
+                <h6 class="mb-2">Scoring Method (Per Match)</h6>
+                <p class="mb-2 small">
+                    There are 4 sections per match: Winner, Top Runs, Top Wickets, and Player of the Match.
+                    For each correct section, points = <strong>5 + bonus</strong>.
+                </p>
+                <p class="mb-2 small">
+                    Bonus formula: <strong>full 4-hour blocks remaining before deadline</strong>.
+                    Since the prediction window is 20 hours, bonus per correct section ranges from <strong>0 to 5</strong>.
+                </p>
+                <p class="mb-0 small">
+                    Example: If you submit with 9 hours remaining, bonus = 2.
+                    If 3 sections are correct, score = 3 x (5 + 2) = <strong>21</strong> points for that match.
+                </p>
+                <p class="mt-2 mb-0 small text-muted">
+                    Leaderboard tie-break (when total points are equal):
+                    users are ranked by cumulative exact-time advantage across correctly predicted sections,
+                    and if still tied, the earliest successful submission wins.
+                </p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <h5>Your Match Trace</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped table-bordered align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Match</th>
+                                <th>Match Stage</th>
+                                <th>Prediction Status</th>
+                                <th>Your Prediction</th>
+                                <th>Points</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in user_predictions %}
+                            <tr>
+                                <td>
+                                    <strong>{{ p.match.team1 }} vs {{ p.match.team2 }}</strong><br>
+                                    <small class="text-muted">{{ p.match.start_time|ist_datetime }}</small>
+                                </td>
+                                <td>
+                                    <strong>{{ p.match_phase }}</strong>
+                                </td>
+                                <td>
+                                    <strong>{{ p.prediction_status }}</strong><br>
+                                    <small class="text-muted">{{ p.prediction_note }}</small>
+                                </td>
+                                <td>
+                                    {% if p.prediction %}
+                                    <small>
+                                        Winner: {{ p.prediction.predicted_winner }}<br>
+                                        Top Runs: {{ p.prediction.predicted_top_runs }}<br>
+                                        Top Wickets: {{ p.prediction.predicted_top_wickets }}<br>
+                                        MOM: {{ p.prediction.predicted_mom }}<br>
+                                        <span class="text-muted">Latest submission: {{ p.prediction.created_at|ist_datetime }}</span>
+                                    </small>
+                                    {% else %}
+                                    <small class="text-muted">No submission yet.</small>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ ((p.prediction.points if p.prediction else 0) or 0)|score_display }}</strong></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center">No IPL matches available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Current Top 10</h5>
+                <ol class="mb-0">
+                    {% for row in leaderboard_rows %}
+                    <li>{{ ((row.first_name or '') ~ ' ' ~ (row.last_name or '')).strip() or row.username }} ({{ (row.total_points or 0)|score_display }} pts)</li>
+                    {% else %}
+                    <li>No rankings yet.</li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

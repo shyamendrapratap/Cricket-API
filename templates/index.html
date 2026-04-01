@@ -311,6 +311,12 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#comparisonSection">Player Comparison</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/game">IPL 2026 Game</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login">Employee Login</a>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -418,6 +424,14 @@
             fetch('/live')
                 .then(response => response.json())
                 .then(data => {
+                    if (!Array.isArray(data) || data.length === 0) {
+                        liveScores.innerHTML = `
+                            <div class="col-12">
+                                <div class="alert alert-warning">No live matches available right now.</div>
+                            </div>
+                        `;
+                        return;
+                    }
                     liveScores.innerHTML = data.map(match => `
                         <div class="col-md-6 mb-4">
                             <div class="card h-100 position-relative">
@@ -449,6 +463,14 @@
             fetch('/schedule')
                 .then(response => response.json())
                 .then(data => {
+                    if (!Array.isArray(data) || data.length === 0) {
+                        scheduleList.innerHTML = `
+                            <div class="col-12">
+                                <div class="alert alert-warning">No upcoming international fixtures found.</div>
+                            </div>
+                        `;
+                        return;
+                    }
                     scheduleList.innerHTML = data.map(item => {
                         const parts = item.split(' - ');
                         return `

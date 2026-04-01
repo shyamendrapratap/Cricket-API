@@ -1,0 +1,35 @@
+{% extends 'base_app.html' %}
+{% block content %}
+<h2 class="mb-3">IPL Schedule</h2>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Match</th>
+                <th>Date & Time (IST)</th>
+                <th>Status</th>
+                <th>Winner</th>
+                <th>Venue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            {% set m = row.match %}
+            <tr>
+                <td>
+                    <strong>{{ m.team1 }} vs {{ m.team2 }}</strong><br>
+                    <small class="text-muted">{{ m.match_desc }} | {{ m.series_name }}</small>
+                </td>
+                <td>{{ m.start_time|ist_datetime }}</td>
+                <td>{{ row.stage }}</td>
+                <td>{{ row.winner }}</td>
+                <td>{{ m.venue or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center">No IPL schedule data found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

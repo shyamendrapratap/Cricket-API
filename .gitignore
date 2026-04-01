@@ -2,3 +2,34 @@ cric_venv/
 # macOS
 .DS_Store
 .github/workflows
+
+# Python/runtime artifacts
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Local virtual environment
+.venv/
+
+# App runtime state
+logs/*.log
+logs/sent_emails.log
+run/*.pid
+sent_emails.log
+
+# Local app data / secrets / compliance-sensitive artifacts
+instance/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+
+# Scanner / tooling outputs
+bandit-report*
+pip-audit-report*
+
+# OS/editor
+.idea/
+.vscode/

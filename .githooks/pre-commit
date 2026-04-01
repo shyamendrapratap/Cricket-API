@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "[pre-commit] Auto test gate is disabled. Use ./scripts/review_changes.sh for manual accept/reject checks."
+exit 0

@@ -1,8 +1,5 @@
-import lxml
 import requests
 from bs4 import BeautifulSoup
-import re
-import time
 from googlesearch import search #pip install googlesearch-python
 
 def get_player_stats(player_name):

@@ -1,0 +1,78 @@
+{% extends 'base_app.html' %}
+{% block content %}
+<h2 class="mb-3">Admin Panel</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Add Employee</h5>
+                <form method="post" action="{{ url_for('admin_create_employee') }}">
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <input type="text" class="form-control" name="username" placeholder="Username" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" name="first_name" placeholder="First name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" name="last_name" placeholder="Last name" required>
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-primary" type="submit">Create User</button>
+                        </div>
+                    </div>
+                </form>
+                <p class="text-muted mt-2 mb-0 small">Temporary password is shown once after creation so admin can share manually.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Employees</h5>
+                <ul class="list-group list-group-flush">
+                    {% for row in employees %}
+                    {% set emp = row.user %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-semibold">{{ emp.full_name }}</div>
+                                <div class="small text-muted">@{{ emp.username or '-' }}</div>
+                                <div class="small text-muted">Status: {{ 'Archived' if emp.is_archived else 'Active' }}</div>
+                                {% if row.delete_after %}
+                                <div class="small text-muted">Delete available at: {{ row.delete_after|ist_datetime }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="text-end">
+                                <span class="badge text-bg-secondary">{{ emp.role }}</span>
+                                <form method="post" action="{{ url_for('admin_send_user_reset', user_id=emp.id) }}" class="mt-2">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Send Reset Link</button>
+                                </form>
+                                {% if not emp.is_archived %}
+                                <form method="post" action="{{ url_for('admin_archive_user', user_id=emp.id) }}" class="mt-2">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">Archive</button>
+                                </form>
+                                {% else %}
+                                <form method="post" action="{{ url_for('admin_recover_user', user_id=emp.id) }}" class="mt-2">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Recover</button>
+                                </form>
+                                <form method="post" action="{{ url_for('admin_delete_user', user_id=emp.id) }}" class="mt-2" onsubmit="return confirm('Delete permanently? This cannot be undone.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" {% if not row.can_delete %}disabled{% endif %}>Delete</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item">No employees found.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,11 +1,5 @@
-import lxml
 import requests
 from bs4 import BeautifulSoup
-import re
-import time
-
-
-
 link = f"https://www.cricbuzz.com/cricket-match/live-scores"
 source = requests.get(link).text
 page = BeautifulSoup(source, "lxml")

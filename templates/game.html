@@ -1,0 +1,198 @@
+{% extends 'base_app.html' %}
+{% block content %}
+<h2 class="mb-3">IPL 2026 Prediction Game</h2>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Match</th>
+                <th>Start Time</th>
+                <th>Venue</th>
+                <th>Status</th>
+                <th>Prediction</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            {% set m = row.match %}
+            {% set p = row.prediction %}
+            <tr>
+                <td>
+                    <strong>{{ m.team1 }} vs {{ m.team2 }}</strong><br>
+                    <small class="text-muted">{{ m.match_desc }} | {{ m.series_name }}</small>
+                </td>
+                <td>
+                    {{ m.start_time|ist_datetime }}<br>
+                    <small class="text-muted">Deadline: {{ row.deadline|ist_datetime }}</small>
+                </td>
+                <td>{{ m.venue or '-' }}</td>
+                <td>
+                    <span class="badge text-bg-{{ row.status_badge }}">{{ row.status_label }}</span>
+                    <div><small class="text-muted">{{ row.status_note }}</small></div>
+                </td>
+                <td>
+                    {% if row.prediction_open %}
+                    <form method="post" action="{{ url_for('submit_prediction') }}" class="row g-1">
+                        <input type="hidden" name="match_id" value="{{ m.id }}">
+                        <div class="col-12">
+                            <select class="form-select form-select-sm" name="predicted_winner" required>
+                                <option value="">Select winner team</option>
+                                {% for option in row.options.winner_options %}
+                                <option value="{{ option }}" {% if p and p.predicted_winner == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="small text-muted mb-1">Top run-scorer team filter</div>
+                            <div class="mb-1">
+                                {% for team_name in row.options.winner_options %}
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input team-filter" type="checkbox" checked
+                                           id="top-runs-filter-{{ m.id }}-{{ loop.index }}"
+                                           data-target="top-runs-select-{{ m.id }}"
+                                           value="{{ team_name }}">
+                                    <label class="form-check-label small" for="top-runs-filter-{{ m.id }}-{{ loop.index }}">{{ team_name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <input type="text" class="form-control form-control-sm mb-1 player-search"
+                                   id="top-runs-search-{{ m.id }}"
+                                   data-target="top-runs-select-{{ m.id }}"
+                                   placeholder="Type to search player">
+                            <select class="form-select form-select-sm" id="top-runs-select-{{ m.id }}" name="predicted_top_runs" required>
+                                <option value="">Select top run-scorer</option>
+                                {% for option in row.options.player_options|sort %}
+                                <option value="{{ option }}"
+                                        data-teams="{{ row.options.player_teams.get(option, [])|join('||') }}"
+                                        {% if p and p.predicted_top_runs == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="small text-muted mb-1">Top wicket-taker team filter</div>
+                            <div class="mb-1">
+                                {% for team_name in row.options.winner_options %}
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input team-filter" type="checkbox" checked
+                                           id="top-wickets-filter-{{ m.id }}-{{ loop.index }}"
+                                           data-target="top-wickets-select-{{ m.id }}"
+                                           value="{{ team_name }}">
+                                    <label class="form-check-label small" for="top-wickets-filter-{{ m.id }}-{{ loop.index }}">{{ team_name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <input type="text" class="form-control form-control-sm mb-1 player-search"
+                                   id="top-wickets-search-{{ m.id }}"
+                                   data-target="top-wickets-select-{{ m.id }}"
+                                   placeholder="Type to search player">
+                            <select class="form-select form-select-sm" id="top-wickets-select-{{ m.id }}" name="predicted_top_wickets" required>
+                                <option value="">Select top wicket-taker</option>
+                                {% for option in row.options.player_options|sort %}
+                                <option value="{{ option }}"
+                                        data-teams="{{ row.options.player_teams.get(option, [])|join('||') }}"
+                                        {% if p and p.predicted_top_wickets == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="small text-muted mb-1">Player of the match team filter</div>
+                            <div class="mb-1">
+                                {% for team_name in row.options.winner_options %}
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input team-filter" type="checkbox" checked
+                                           id="mom-filter-{{ m.id }}-{{ loop.index }}"
+                                           data-target="mom-select-{{ m.id }}"
+                                           value="{{ team_name }}">
+                                    <label class="form-check-label small" for="mom-filter-{{ m.id }}-{{ loop.index }}">{{ team_name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <input type="text" class="form-control form-control-sm mb-1 player-search"
+                                   id="mom-search-{{ m.id }}"
+                                   data-target="mom-select-{{ m.id }}"
+                                   placeholder="Type to search player">
+                            <select class="form-select form-select-sm" id="mom-select-{{ m.id }}" name="predicted_mom" required>
+                                <option value="">Select player of the match</option>
+                                {% for option in row.options.player_options|sort %}
+                                <option value="{{ option }}"
+                                        data-teams="{{ row.options.player_teams.get(option, [])|join('||') }}"
+                                        {% if p and p.predicted_mom == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">{{ 'Update' if p else 'Submit' }} Prediction</button></div>
+                    </form>
+                    {% else %}
+                    <div class="small text-muted mb-2">{{ row.status_note }}</div>
+                    {% if p %}
+                    <ul class="small mb-0">
+                        <li>Winner: {{ p.predicted_winner }}</li>
+                        <li>Top runs: {{ p.predicted_top_runs }}</li>
+                        <li>Top wickets: {{ p.predicted_top_wickets }}</li>
+                        <li>MOM: {{ p.predicted_mom }}</li>
+                        <li>Points: {{ (p.points or 0)|score_display }}</li>
+                    </ul>
+                    {% else %}
+                    <span class="text-muted small">Not submitted</span>
+                    {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center">No IPL matches found. Ask admin to sync matches.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<script>
+function applyCombinedFilter(selectId) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    const checkedTeams = Array.from(document.querySelectorAll('.team-filter[data-target="' + selectId + '"]:checked'))
+        .map((input) => input.value);
+    const searchInput = document.querySelector('.player-search[data-target="' + selectId + '"]');
+    const query = ((searchInput && searchInput.value) || '').trim().toLowerCase();
+
+    for (let i = 1; i < select.options.length; i++) {
+        const option = select.options[i];
+        const teams = (option.dataset.teams || '').split('||').filter(Boolean);
+        const teamAllowed = checkedTeams.length > 0 && teams.some((team) => checkedTeams.includes(team));
+        const nameAllowed = !query || option.text.toLowerCase().includes(query);
+        const show = teamAllowed && nameAllowed;
+        option.hidden = !show;
+    }
+
+    if (select.selectedIndex > 0 && select.options[select.selectedIndex].hidden) {
+        select.selectedIndex = 0;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const filters = document.querySelectorAll('.team-filter');
+    const searches = document.querySelectorAll('.player-search');
+    const targets = new Set();
+
+    filters.forEach((input) => {
+        const target = input.dataset.target;
+        if (target) targets.add(target);
+
+        input.addEventListener('change', () => {
+            applyCombinedFilter(target);
+        });
+    });
+
+    searches.forEach((input) => {
+        const target = input.dataset.target;
+        if (target) targets.add(target);
+
+        input.addEventListener('input', () => {
+            applyCombinedFilter(target);
+        });
+    });
+
+    targets.forEach((targetId) => applyCombinedFilter(targetId));
+});
+</script>
+{% endblock %}
